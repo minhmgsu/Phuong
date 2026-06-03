@@ -1,0 +1,2892 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tra cứu Phường/Xã mới TP.HCM</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #eaf3ff, #f7fbff);
+      color: #1f2937;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 28px auto;
+      padding: 18px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0f4c81, #1d75bd);
+      color: #fff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 25px rgba(15, 76, 129, 0.25);
+      text-align: center;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: 0.3px;
+    }
+
+    .header p {
+      margin: 10px 0 0;
+      opacity: 0.96;
+      font-size: 15px;
+    }
+
+    .toolbar {
+      margin-top: 22px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.07);
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .toolbar label {
+      display: block;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #0f4c81;
+      font-size: 14px;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      background: #f9fafb;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #166534;
+    }
+
+    .grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.07);
+      border: 1px solid #eef2f7;
+    }
+
+    .card h2 {
+      margin: 0 0 18px;
+      font-size: 20px;
+      color: #0f4c81;
+    }
+
+    .card.green h2 {
+      color: #287233;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    select,
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 13px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+    }
+
+    select:focus,
+    input[type="text"]:focus {
+      border-color: #1d75bd;
+      box-shadow: 0 0 0 3px rgba(29, 117, 189, 0.15);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      padding: 12px 18px;
+      border-radius: 13px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 14px;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: #0f4c81;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #0b3a63;
+    }
+
+    .btn-success {
+      background: #287233;
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #1d5a27;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: #fff;
+    }
+
+    .btn-warning:hover {
+      background: #d97706;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    .result-section {
+      margin-top: 24px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.07);
+      border: 1px solid #eef2f7;
+    }
+
+    .result-title {
+      font-size: 19px;
+      font-weight: 900;
+      margin-bottom: 12px;
+      color: #111827;
+    }
+
+    .result-count {
+      margin-bottom: 12px;
+      color: #4b5563;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 15px;
+      border: 1px solid #e5e7eb;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      background: #fff;
+    }
+
+    th {
+      background: #0f4c81;
+      color: #fff;
+      text-align: left;
+      padding: 13px 12px;
+      font-size: 14px;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    tr:hover td {
+      background: #f8fbff;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .badge-full {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-part {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .empty {
+      padding: 18px;
+      border-radius: 14px;
+      background: #fff7ed;
+      color: #9a3412;
+      font-weight: 800;
+      border: 1px solid #fed7aa;
+    }
+
+    .note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .mini-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      justify-content: center;
+    }
+
+    .pill {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.26);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>TRA CỨU PHƯỜNG / XÃ MỚI TP.HCM</h1>
+      <p>Tra cứu từ Quận/Phường cũ sang đơn vị hành chính mới và tra ngược từ Phường/Xã mới</p>
+      <div class="mini-stats">
+        <div class="pill" id="statRows">307 dòng dữ liệu</div>
+        <div class="pill" id="statDistricts">22 quận/huyện cũ</div>
+        <div class="pill" id="statNewWards">102 phường/xã mới</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div>
+        <label>Import file Excel để cập nhật dữ liệu</label>
+        <input type="file" id="excelFile" accept=".xlsx,.xls">
+        <div class="status" id="fileStatus">Đã import dữ liệu mới: 307 dòng</div>
+      </div>
+
+      <button class="btn-warning" onclick="downloadUpdatedHtml()">
+        Tải HTML đã cập nhật dữ liệu
+      </button>
+
+      <button class="btn-secondary" onclick="resetToEmbeddedData()">
+        Khôi phục dữ liệu nhúng
+      </button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Tra theo Quận/Huyện cũ + Phường/Xã cũ</h2>
+
+        <div class="form-group">
+          <label>Quận/Huyện cũ</label>
+          <select id="oldDistrict"><option value="">-- Chọn Quận/Huyện cũ --</option><option value="Huyện Bình Chánh">Huyện Bình Chánh</option><option value="Huyện Cần Giờ">Huyện Cần Giờ</option><option value="Huyện Củ Chi">Huyện Củ Chi</option><option value="Huyện Hóc Môn">Huyện Hóc Môn</option><option value="Huyện Nhà Bè">Huyện Nhà Bè</option><option value="Quận 1">Quận 1</option><option value="Quận 10">Quận 10</option><option value="Quận 11">Quận 11</option><option value="Quận 12">Quận 12</option><option value="Quận 3">Quận 3</option><option value="Quận 4">Quận 4</option><option value="Quận 5">Quận 5</option><option value="Quận 6">Quận 6</option><option value="Quận 7">Quận 7</option><option value="Quận 8">Quận 8</option><option value="Quận Bình Tân">Quận Bình Tân</option><option value="Quận Bình Thạnh">Quận Bình Thạnh</option><option value="Quận Gò Vấp">Quận Gò Vấp</option><option value="Quận Phú Nhuận">Quận Phú Nhuận</option><option value="Quận Tân Bình">Quận Tân Bình</option><option value="Quận Tân Phú">Quận Tân Phú</option><option value="Thành phố Thủ Đức">Thành phố Thủ Đức</option></select>
+        </div>
+
+        <div class="form-group">
+          <label>Phường/Xã cũ</label>
+          <select id="oldWard"><option value="">-- Chọn Phường/Xã cũ --</option></select>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="searchByOldWard()">Tra cứu</button>
+          <button class="btn-secondary" onclick="clearOldSearch()">Xóa</button>
+        </div>
+
+        <div class="note">
+          Chọn Quận/Huyện cũ trước, danh sách Phường/Xã cũ sẽ tự lọc theo Quận/Huyện đã chọn.
+        </div>
+      </div>
+
+      <div class="card green">
+        <h2>2. Tra ngược theo Phường/Xã mới</h2>
+
+        <div class="form-group">
+          <label>Nhập tên Phường/Xã mới</label>
+          <input type="text" id="newWardKeyword" placeholder="Ví dụ: Tân Định, Hiệp Bình, Nhà Bè...">
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-success" onclick="searchByNewWard()">Tìm</button>
+          <button class="btn-secondary" onclick="clearNewSearch()">Xóa</button>
+        </div>
+
+        <div class="note">
+          Có thể nhập một phần tên. Ví dụ nhập “Tân” sẽ tìm các Phường/Xã mới có chữ “Tân”.
+        </div>
+      </div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-title">Kết quả tra cứu</div>
+      <div class="result-count" id="resultCount">Dữ liệu mới đã sẵn sàng</div>
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    /*
+      =========================================================
+      DỮ LIỆU NHÚNG SẴN TRONG HTML
+      Sau khi import Excel và bấm "Tải HTML đã cập nhật dữ liệu",
+      phần EMBEDDED_DATA này sẽ được thay bằng dữ liệu mới.
+      =========================================================
+    */
+
+    /*__DATA_START__*/
+    const EMBEDDED_DATA = [
+  {
+    "stt": "1",
+    "newWard": "Phường Hiệp Bình",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Hiệp Bình Chánh",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "1",
+    "newWard": "Phường Hiệp Bình",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Hiệp Bình Phước",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "1",
+    "newWard": "Phường Hiệp Bình",
+    "status": "Một phần",
+    "oldWard": "Phường Linh Đông",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "2",
+    "newWard": "Phường Tam Bình",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Bình Chiểu",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "2",
+    "newWard": "Phường Tam Bình",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tam Bình",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "2",
+    "newWard": "Phường Tam Bình",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tam Phú",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "3",
+    "newWard": "Phường Thủ Đức",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Bình Thọ",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "3",
+    "newWard": "Phường Thủ Đức",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Linh Chiểu",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "3",
+    "newWard": "Phường Thủ Đức",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Trường Thọ",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "3",
+    "newWard": "Phường Thủ Đức",
+    "status": "Một phần",
+    "oldWard": "Phường Linh Đông",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "3",
+    "newWard": "Phường Thủ Đức",
+    "status": "Một phần",
+    "oldWard": "Phường Linh Tây",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "4",
+    "newWard": "Phường Linh Xuân",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Linh Trung",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "4",
+    "newWard": "Phường Linh Xuân",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Linh Xuân",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "4",
+    "newWard": "Phường Linh Xuân",
+    "status": "Một phần",
+    "oldWard": "Phường Linh Tây",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "5",
+    "newWard": "Phường Long Bình",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Long Bình",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "5",
+    "newWard": "Phường Long Bình",
+    "status": "Một phần",
+    "oldWard": "Phường Long Thạnh Mỹ",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "6",
+    "newWard": "Phường Tăng Nhơn Phú",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Hiệp Phú",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "6",
+    "newWard": "Phường Tăng Nhơn Phú",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Phú",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "6",
+    "newWard": "Phường Tăng Nhơn Phú",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tăng Nhơn Phú A",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "6",
+    "newWard": "Phường Tăng Nhơn Phú",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tăng Nhơn Phú B",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "6",
+    "newWard": "Phường Tăng Nhơn Phú",
+    "status": "Một phần",
+    "oldWard": "Phường Long Thạnh Mỹ",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "7",
+    "newWard": "Phường Phước Long",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Phước Bình",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "7",
+    "newWard": "Phường Phước Long",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Phước Long A",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "7",
+    "newWard": "Phường Phước Long",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Phước Long B",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "8",
+    "newWard": "Phường Long Phước",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Long Phước",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "8",
+    "newWard": "Phường Long Phước",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Trường Thạnh",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "9",
+    "newWard": "Phường Long Trường",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Long Trường",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "9",
+    "newWard": "Phường Long Trường",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Phú Hữu",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "10",
+    "newWard": "Phường An Khánh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường An Khánh",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "10",
+    "newWard": "Phường An Khánh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường An Lợi Đông",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "10",
+    "newWard": "Phường An Khánh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Thảo Điền",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "10",
+    "newWard": "Phường An Khánh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Thủ Thiêm",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "10",
+    "newWard": "Phường An Khánh",
+    "status": "Một phần",
+    "oldWard": "Phường An Phú",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "11",
+    "newWard": "Phường Bình Trưng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Bình Trưng Đông",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "11",
+    "newWard": "Phường Bình Trưng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Bình Trưng Tây",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "11",
+    "newWard": "Phường Bình Trưng",
+    "status": "Một phần",
+    "oldWard": "Phường An Phú",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "12",
+    "newWard": "Phường Cát Lái",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Cát Lái",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "12",
+    "newWard": "Phường Cát Lái",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Thạnh Mỹ Lợi",
+    "oldDistrict": "Thành phố Thủ Đức"
+  },
+  {
+    "stt": "13",
+    "newWard": "Phường Tân Định",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Định",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "13",
+    "newWard": "Phường Tân Định",
+    "status": "Một phần",
+    "oldWard": "Phường Đa Kao",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "14",
+    "newWard": "Phường Bến Thành",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Bến Thành",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "14",
+    "newWard": "Phường Bến Thành",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Phạm Ngũ Lão",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "14",
+    "newWard": "Phường Bến Thành",
+    "status": "Một phần",
+    "oldWard": "Phường Cầu Ông Lãnh",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "14",
+    "newWard": "Phường Bến Thành",
+    "status": "Một phần",
+    "oldWard": "Phường Nguyễn Thái Bình",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "15",
+    "newWard": "Phường Sài Gòn",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Bến Nghé",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "15",
+    "newWard": "Phường Sài Gòn",
+    "status": "Một phần",
+    "oldWard": "Phường Đa Kao",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "15",
+    "newWard": "Phường Sài Gòn",
+    "status": "Một phần",
+    "oldWard": "Phường Nguyễn Thái Bình",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "16",
+    "newWard": "Phường Cầu Ông Lãnh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Nguyễn Cư Trinh",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "16",
+    "newWard": "Phường Cầu Ông Lãnh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Cầu Kho",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "16",
+    "newWard": "Phường Cầu Ông Lãnh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Cô Giang",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "16",
+    "newWard": "Phường Cầu Ông Lãnh",
+    "status": "Một phần",
+    "oldWard": "Phường Cầu Ông Lãnh",
+    "oldDistrict": "Quận 1"
+  },
+  {
+    "stt": "17",
+    "newWard": "Phường Bàn Cờ",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 1",
+    "oldDistrict": "Quận 3"
+  },
+  {
+    "stt": "17",
+    "newWard": "Phường Bàn Cờ",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 2",
+    "oldDistrict": "Quận 3"
+  },
+  {
+    "stt": "17",
+    "newWard": "Phường Bàn Cờ",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 3",
+    "oldDistrict": "Quận 3"
+  },
+  {
+    "stt": "17",
+    "newWard": "Phường Bàn Cờ",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 5",
+    "oldDistrict": "Quận 3"
+  },
+  {
+    "stt": "17",
+    "newWard": "Phường Bàn Cờ",
+    "status": "Một phần",
+    "oldWard": "Phường 4",
+    "oldDistrict": "Quận 3"
+  },
+  {
+    "stt": "18",
+    "newWard": "Phường Xuân Hòa",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Võ Thị Sáu",
+    "oldDistrict": "Quận 3"
+  },
+  {
+    "stt": "18",
+    "newWard": "Phường Xuân Hòa",
+    "status": "Một phần",
+    "oldWard": "Phường 4",
+    "oldDistrict": "Quận 3"
+  },
+  {
+    "stt": "19",
+    "newWard": "Phường Nhiêu Lộc",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 9",
+    "oldDistrict": "Quận 3"
+  },
+  {
+    "stt": "19",
+    "newWard": "Phường Nhiêu Lộc",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 11",
+    "oldDistrict": "Quận 3"
+  },
+  {
+    "stt": "19",
+    "newWard": "Phường Nhiêu Lộc",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 12",
+    "oldDistrict": "Quận 3"
+  },
+  {
+    "stt": "19",
+    "newWard": "Phường Nhiêu Lộc",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 14",
+    "oldDistrict": "Quận 3"
+  },
+  {
+    "stt": "20",
+    "newWard": "Phường Vĩnh Hội",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 1",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "20",
+    "newWard": "Phường Vĩnh Hội",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 3",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "20",
+    "newWard": "Phường Vĩnh Hội",
+    "status": "Một phần",
+    "oldWard": "Phường 2",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "20",
+    "newWard": "Phường Vĩnh Hội",
+    "status": "Một phần",
+    "oldWard": "Phường 4",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "21",
+    "newWard": "Phường Khánh Hội",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 8",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "21",
+    "newWard": "Phường Khánh Hội",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 9",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "21",
+    "newWard": "Phường Khánh Hội",
+    "status": "Một phần",
+    "oldWard": "Phường 2",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "21",
+    "newWard": "Phường Khánh Hội",
+    "status": "Một phần",
+    "oldWard": "Phường 4",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "21",
+    "newWard": "Phường Khánh Hội",
+    "status": "Một phần",
+    "oldWard": "Phường 15",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "22",
+    "newWard": "Phường Xóm Chiếu",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 13",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "22",
+    "newWard": "Phường Xóm Chiếu",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 16",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "22",
+    "newWard": "Phường Xóm Chiếu",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 18",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "22",
+    "newWard": "Phường Xóm Chiếu",
+    "status": "Một phần",
+    "oldWard": "Phường 15",
+    "oldDistrict": "Quận 4"
+  },
+  {
+    "stt": "23",
+    "newWard": "Phường Chợ Quán",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 1",
+    "oldDistrict": "Quận 5"
+  },
+  {
+    "stt": "23",
+    "newWard": "Phường Chợ Quán",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 2",
+    "oldDistrict": "Quận 5"
+  },
+  {
+    "stt": "23",
+    "newWard": "Phường Chợ Quán",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 4",
+    "oldDistrict": "Quận 5"
+  },
+  {
+    "stt": "24",
+    "newWard": "Phường An Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 5",
+    "oldDistrict": "Quận 5"
+  },
+  {
+    "stt": "24",
+    "newWard": "Phường An Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 7",
+    "oldDistrict": "Quận 5"
+  },
+  {
+    "stt": "24",
+    "newWard": "Phường An Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 9",
+    "oldDistrict": "Quận 5"
+  },
+  {
+    "stt": "25",
+    "newWard": "Phường Chợ Lớn",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 11",
+    "oldDistrict": "Quận 5"
+  },
+  {
+    "stt": "25",
+    "newWard": "Phường Chợ Lớn",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 12",
+    "oldDistrict": "Quận 5"
+  },
+  {
+    "stt": "25",
+    "newWard": "Phường Chợ Lớn",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 13",
+    "oldDistrict": "Quận 5"
+  },
+  {
+    "stt": "25",
+    "newWard": "Phường Chợ Lớn",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 14",
+    "oldDistrict": "Quận 5"
+  },
+  {
+    "stt": "26",
+    "newWard": "Phường Bình Tiên",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 1",
+    "oldDistrict": "Quận 6"
+  },
+  {
+    "stt": "26",
+    "newWard": "Phường Bình Tiên",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 7",
+    "oldDistrict": "Quận 6"
+  },
+  {
+    "stt": "26",
+    "newWard": "Phường Bình Tiên",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 8",
+    "oldDistrict": "Quận 6"
+  },
+  {
+    "stt": "27",
+    "newWard": "Phường Bình Tây",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 2",
+    "oldDistrict": "Quận 6"
+  },
+  {
+    "stt": "27",
+    "newWard": "Phường Bình Tây",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 9",
+    "oldDistrict": "Quận 6"
+  },
+  {
+    "stt": "28",
+    "newWard": "Phường Bình Phú",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 10",
+    "oldDistrict": "Quận 6"
+  },
+  {
+    "stt": "28",
+    "newWard": "Phường Bình Phú",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 11",
+    "oldDistrict": "Quận 6"
+  },
+  {
+    "stt": "28",
+    "newWard": "Phường Bình Phú",
+    "status": "Một phần",
+    "oldWard": "Phường 16",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "29",
+    "newWard": "Phường Phú Lâm",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 12",
+    "oldDistrict": "Quận 6"
+  },
+  {
+    "stt": "29",
+    "newWard": "Phường Phú Lâm",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 13",
+    "oldDistrict": "Quận 6"
+  },
+  {
+    "stt": "29",
+    "newWard": "Phường Phú Lâm",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 14",
+    "oldDistrict": "Quận 6"
+  },
+  {
+    "stt": "30",
+    "newWard": "Phường Tân Mỹ",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Phú",
+    "oldDistrict": "Quận 7"
+  },
+  {
+    "stt": "30",
+    "newWard": "Phường Tân Mỹ",
+    "status": "Một phần",
+    "oldWard": "Phường Phú Mỹ",
+    "oldDistrict": "Quận 7"
+  },
+  {
+    "stt": "31",
+    "newWard": "Phường Tân Hưng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Phong",
+    "oldDistrict": "Quận 7"
+  },
+  {
+    "stt": "31",
+    "newWard": "Phường Tân Hưng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Hưng",
+    "oldDistrict": "Quận 7"
+  },
+  {
+    "stt": "31",
+    "newWard": "Phường Tân Hưng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Kiểng",
+    "oldDistrict": "Quận 7"
+  },
+  {
+    "stt": "31",
+    "newWard": "Phường Tân Hưng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Quy",
+    "oldDistrict": "Quận 7"
+  },
+  {
+    "stt": "32",
+    "newWard": "Phường Tân Thuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Bình Thuận",
+    "oldDistrict": "Quận 7"
+  },
+  {
+    "stt": "32",
+    "newWard": "Phường Tân Thuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Thuận Đông",
+    "oldDistrict": "Quận 7"
+  },
+  {
+    "stt": "32",
+    "newWard": "Phường Tân Thuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Thuận Tây",
+    "oldDistrict": "Quận 7"
+  },
+  {
+    "stt": "33",
+    "newWard": "Phường Phú Thuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Phú Thuận",
+    "oldDistrict": "Quận 7"
+  },
+  {
+    "stt": "33",
+    "newWard": "Phường Phú Thuận",
+    "status": "Một phần",
+    "oldWard": "Phường Phú Mỹ",
+    "oldDistrict": "Quận 7"
+  },
+  {
+    "stt": "34",
+    "newWard": "Phường Chánh Hưng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Rạch Ông",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "34",
+    "newWard": "Phường Chánh Hưng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Hưng Phú",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "34",
+    "newWard": "Phường Chánh Hưng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 4",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "34",
+    "newWard": "Phường Chánh Hưng",
+    "status": "Một phần",
+    "oldWard": "Phường 5",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "35",
+    "newWard": "Phường Bình Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 6",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "35",
+    "newWard": "Phường Bình Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 7",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "35",
+    "newWard": "Phường Bình Đông",
+    "status": "Một phần",
+    "oldWard": "Phường 5",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "35",
+    "newWard": "Phường Bình Đông",
+    "status": "Một phần",
+    "oldWard": "Xã An Phú Tây",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "36",
+    "newWard": "Phường Phú Định",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Xóm Củi",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "36",
+    "newWard": "Phường Phú Định",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 14",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "36",
+    "newWard": "Phường Phú Định",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 15",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "36",
+    "newWard": "Phường Phú Định",
+    "status": "Một phần",
+    "oldWard": "Phường 16",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "37",
+    "newWard": "Phường Vườn Lài",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 1",
+    "oldDistrict": "Quận 10"
+  },
+  {
+    "stt": "37",
+    "newWard": "Phường Vườn Lài",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 2",
+    "oldDistrict": "Quận 10"
+  },
+  {
+    "stt": "37",
+    "newWard": "Phường Vườn Lài",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 4",
+    "oldDistrict": "Quận 10"
+  },
+  {
+    "stt": "37",
+    "newWard": "Phường Vườn Lài",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 9",
+    "oldDistrict": "Quận 10"
+  },
+  {
+    "stt": "37",
+    "newWard": "Phường Vườn Lài",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 10",
+    "oldDistrict": "Quận 10"
+  },
+  {
+    "stt": "38",
+    "newWard": "Phường Diên Hồng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 6",
+    "oldDistrict": "Quận 10"
+  },
+  {
+    "stt": "38",
+    "newWard": "Phường Diên Hồng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 8",
+    "oldDistrict": "Quận 10"
+  },
+  {
+    "stt": "38",
+    "newWard": "Phường Diên Hồng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 14",
+    "oldDistrict": "Quận 10"
+  },
+  {
+    "stt": "39",
+    "newWard": "Phường Hòa Hưng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 12",
+    "oldDistrict": "Quận 10"
+  },
+  {
+    "stt": "39",
+    "newWard": "Phường Hòa Hưng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 13",
+    "oldDistrict": "Quận 10"
+  },
+  {
+    "stt": "39",
+    "newWard": "Phường Hòa Hưng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 15",
+    "oldDistrict": "Quận 10"
+  },
+  {
+    "stt": "40",
+    "newWard": "Phường Hòa Bình",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 5",
+    "oldDistrict": "Quận 11"
+  },
+  {
+    "stt": "40",
+    "newWard": "Phường Hòa Bình",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 14",
+    "oldDistrict": "Quận 11"
+  },
+  {
+    "stt": "41",
+    "newWard": "Phường Phú Thọ",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 11",
+    "oldDistrict": "Quận 11"
+  },
+  {
+    "stt": "41",
+    "newWard": "Phường Phú Thọ",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 15",
+    "oldDistrict": "Quận 11"
+  },
+  {
+    "stt": "41",
+    "newWard": "Phường Phú Thọ",
+    "status": "Một phần",
+    "oldWard": "Phường 8",
+    "oldDistrict": "Quận 11"
+  },
+  {
+    "stt": "42",
+    "newWard": "Phường Bình Thới",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 3",
+    "oldDistrict": "Quận 11"
+  },
+  {
+    "stt": "42",
+    "newWard": "Phường Bình Thới",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 10",
+    "oldDistrict": "Quận 11"
+  },
+  {
+    "stt": "42",
+    "newWard": "Phường Bình Thới",
+    "status": "Một phần",
+    "oldWard": "Phường 8",
+    "oldDistrict": "Quận 11"
+  },
+  {
+    "stt": "43",
+    "newWard": "Phường Minh Phụng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 1",
+    "oldDistrict": "Quận 11"
+  },
+  {
+    "stt": "43",
+    "newWard": "Phường Minh Phụng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 7",
+    "oldDistrict": "Quận 11"
+  },
+  {
+    "stt": "43",
+    "newWard": "Phường Minh Phụng",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 16",
+    "oldDistrict": "Quận 11"
+  },
+  {
+    "stt": "44",
+    "newWard": "Phường Đông Hưng Thuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Thới Nhất",
+    "oldDistrict": "Quận 12"
+  },
+  {
+    "stt": "44",
+    "newWard": "Phường Đông Hưng Thuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Hưng Thuận",
+    "oldDistrict": "Quận 12"
+  },
+  {
+    "stt": "44",
+    "newWard": "Phường Đông Hưng Thuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Đông Hưng Thuận",
+    "oldDistrict": "Quận 12"
+  },
+  {
+    "stt": "45",
+    "newWard": "Phường Trung Mỹ Tây",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Trung Mỹ Tây",
+    "oldDistrict": "Quận 12"
+  },
+  {
+    "stt": "45",
+    "newWard": "Phường Trung Mỹ Tây",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Chánh Hiệp",
+    "oldDistrict": "Quận 12"
+  },
+  {
+    "stt": "46",
+    "newWard": "Phường Tân Thới Hiệp",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Hiệp Thành",
+    "oldDistrict": "Quận 12"
+  },
+  {
+    "stt": "46",
+    "newWard": "Phường Tân Thới Hiệp",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Thới Hiệp",
+    "oldDistrict": "Quận 12"
+  },
+  {
+    "stt": "47",
+    "newWard": "Phường Thới An",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Thới An",
+    "oldDistrict": "Quận 12"
+  },
+  {
+    "stt": "47",
+    "newWard": "Phường Thới An",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Thạnh Xuân",
+    "oldDistrict": "Quận 12"
+  },
+  {
+    "stt": "48",
+    "newWard": "Phường An Phú Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Phường An Phú Đông",
+    "oldDistrict": "Quận 12"
+  },
+  {
+    "stt": "48",
+    "newWard": "Phường An Phú Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Thạnh Lộc",
+    "oldDistrict": "Quận 12"
+  },
+  {
+    "stt": "49",
+    "newWard": "Phường Gia Định",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 1",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "49",
+    "newWard": "Phường Gia Định",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 2",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "49",
+    "newWard": "Phường Gia Định",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 7",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "49",
+    "newWard": "Phường Gia Định",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 17",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "50",
+    "newWard": "Phường Bình Thạnh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 12",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "50",
+    "newWard": "Phường Bình Thạnh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 14",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "50",
+    "newWard": "Phường Bình Thạnh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 26",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "51",
+    "newWard": "Phường Bình Lợi Trung",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 5",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "51",
+    "newWard": "Phường Bình Lợi Trung",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 11",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "51",
+    "newWard": "Phường Bình Lợi Trung",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 13",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "52",
+    "newWard": "Phường Thạnh Mỹ Tây",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 19",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "52",
+    "newWard": "Phường Thạnh Mỹ Tây",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 22",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "52",
+    "newWard": "Phường Thạnh Mỹ Tây",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 25",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "53",
+    "newWard": "Phường Bình Quới",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 27",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "53",
+    "newWard": "Phường Bình Quới",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 28",
+    "oldDistrict": "Quận Bình Thạnh"
+  },
+  {
+    "stt": "54",
+    "newWard": "Phường Bình Tân",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Bình Hưng Hòa B",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "54",
+    "newWard": "Phường Bình Tân",
+    "status": "Một phần",
+    "oldWard": "Phường Bình Trị Đông A",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "54",
+    "newWard": "Phường Bình Tân",
+    "status": "Một phần",
+    "oldWard": "Phường Tân Tạo",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "55",
+    "newWard": "Phường Bình Hưng Hòa",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Bình Hưng Hòa",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "55",
+    "newWard": "Phường Bình Hưng Hòa",
+    "status": "Một phần",
+    "oldWard": "Phường Bình Hưng Hòa A",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "55",
+    "newWard": "Phường Bình Hưng Hòa",
+    "status": "Một phần",
+    "oldWard": "Phường Sơn Kỳ",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "56",
+    "newWard": "Phường Bình Trị Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Bình Trị Đông",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "56",
+    "newWard": "Phường Bình Trị Đông",
+    "status": "Một phần",
+    "oldWard": "Phường Bình Trị Đông A",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "56",
+    "newWard": "Phường Bình Trị Đông",
+    "status": "Một phần",
+    "oldWard": "Phường Bình Hưng Hòa A",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "57",
+    "newWard": "Phường An Lạc",
+    "status": "Toàn bộ",
+    "oldWard": "Phường An Lạc",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "57",
+    "newWard": "Phường An Lạc",
+    "status": "Toàn bộ",
+    "oldWard": "Phường An Lạc A",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "57",
+    "newWard": "Phường An Lạc",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Bình Trị Đông B",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "58",
+    "newWard": "Phường Tân Tạo",
+    "status": "Một phần",
+    "oldWard": "Phường Tân Tạo A",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "58",
+    "newWard": "Phường Tân Tạo",
+    "status": "Một phần",
+    "oldWard": "Phường Tân Tạo",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "58",
+    "newWard": "Phường Tân Tạo",
+    "status": "Một phần",
+    "oldWard": "Xã Tân Kiên",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "59",
+    "newWard": "Phường Hạnh Thông",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 1",
+    "oldDistrict": "Quận Gò Vấp"
+  },
+  {
+    "stt": "59",
+    "newWard": "Phường Hạnh Thông",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 3",
+    "oldDistrict": "Quận Gò Vấp"
+  },
+  {
+    "stt": "60",
+    "newWard": "Phường An Nhơn",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 5",
+    "oldDistrict": "Quận Gò Vấp"
+  },
+  {
+    "stt": "60",
+    "newWard": "Phường An Nhơn",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 6",
+    "oldDistrict": "Quận Gò Vấp"
+  },
+  {
+    "stt": "61",
+    "newWard": "Phường Gò Vấp",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 10",
+    "oldDistrict": "Quận Gò Vấp"
+  },
+  {
+    "stt": "61",
+    "newWard": "Phường Gò Vấp",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 17",
+    "oldDistrict": "Quận Gò Vấp"
+  },
+  {
+    "stt": "62",
+    "newWard": "Phường Thông Tây Hội",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 8",
+    "oldDistrict": "Quận Gò Vấp"
+  },
+  {
+    "stt": "62",
+    "newWard": "Phường Thông Tây Hội",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 11",
+    "oldDistrict": "Quận Gò Vấp"
+  },
+  {
+    "stt": "63",
+    "newWard": "Phường An Hội Tây",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 12",
+    "oldDistrict": "Quận Gò Vấp"
+  },
+  {
+    "stt": "63",
+    "newWard": "Phường An Hội Tây",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 14",
+    "oldDistrict": "Quận Gò Vấp"
+  },
+  {
+    "stt": "64",
+    "newWard": "Phường An Hội Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 15",
+    "oldDistrict": "Quận Gò Vấp"
+  },
+  {
+    "stt": "64",
+    "newWard": "Phường An Hội Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 16",
+    "oldDistrict": "Quận Gò Vấp"
+  },
+  {
+    "stt": "65",
+    "newWard": "Phường Đức Nhuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 4",
+    "oldDistrict": "Quận Phú Nhuận"
+  },
+  {
+    "stt": "65",
+    "newWard": "Phường Đức Nhuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 5",
+    "oldDistrict": "Quận Phú Nhuận"
+  },
+  {
+    "stt": "65",
+    "newWard": "Phường Đức Nhuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 9",
+    "oldDistrict": "Quận Phú Nhuận"
+  },
+  {
+    "stt": "66",
+    "newWard": "Phường Cầu Kiệu",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 1",
+    "oldDistrict": "Quận Phú Nhuận"
+  },
+  {
+    "stt": "66",
+    "newWard": "Phường Cầu Kiệu",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 2",
+    "oldDistrict": "Quận Phú Nhuận"
+  },
+  {
+    "stt": "66",
+    "newWard": "Phường Cầu Kiệu",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 7",
+    "oldDistrict": "Quận Phú Nhuận"
+  },
+  {
+    "stt": "66",
+    "newWard": "Phường Cầu Kiệu",
+    "status": "Một phần",
+    "oldWard": "Phường 15",
+    "oldDistrict": "Quận Phú Nhuận"
+  },
+  {
+    "stt": "67",
+    "newWard": "Phường Phú Nhuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 8",
+    "oldDistrict": "Quận Phú Nhuận"
+  },
+  {
+    "stt": "67",
+    "newWard": "Phường Phú Nhuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 10",
+    "oldDistrict": "Quận Phú Nhuận"
+  },
+  {
+    "stt": "67",
+    "newWard": "Phường Phú Nhuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 11",
+    "oldDistrict": "Quận Phú Nhuận"
+  },
+  {
+    "stt": "67",
+    "newWard": "Phường Phú Nhuận",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 13",
+    "oldDistrict": "Quận Phú Nhuận"
+  },
+  {
+    "stt": "67",
+    "newWard": "Phường Phú Nhuận",
+    "status": "Một phần",
+    "oldWard": "Phường 15",
+    "oldDistrict": "Quận Phú Nhuận"
+  },
+  {
+    "stt": "68",
+    "newWard": "Phường Tân Sơn Hòa",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 1",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "68",
+    "newWard": "Phường Tân Sơn Hòa",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 2",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "68",
+    "newWard": "Phường Tân Sơn Hòa",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 3",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "69",
+    "newWard": "Phường Tân Sơn Nhất",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 4",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "69",
+    "newWard": "Phường Tân Sơn Nhất",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 5",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "69",
+    "newWard": "Phường Tân Sơn Nhất",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 7",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "70",
+    "newWard": "Phường Tân Hòa",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 6",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "70",
+    "newWard": "Phường Tân Hòa",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 8",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "70",
+    "newWard": "Phường Tân Hòa",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 9",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "71",
+    "newWard": "Phường Bảy Hiền",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 10",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "71",
+    "newWard": "Phường Bảy Hiền",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 11",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "71",
+    "newWard": "Phường Bảy Hiền",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 12",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "72",
+    "newWard": "Phường Tân Bình",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 13",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "72",
+    "newWard": "Phường Tân Bình",
+    "status": "Toàn bộ",
+    "oldWard": "Phường 14",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "72",
+    "newWard": "Phường Tân Bình",
+    "status": "Một phần",
+    "oldWard": "Phường 15",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "73",
+    "newWard": "Phường Tân Sơn",
+    "status": "Một phần còn lại",
+    "oldWard": "Phường 15",
+    "oldDistrict": "Quận Tân Bình"
+  },
+  {
+    "stt": "74",
+    "newWard": "Phường Tây Thạnh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tây Thạnh",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "74",
+    "newWard": "Phường Tây Thạnh",
+    "status": "Một phần",
+    "oldWard": "Phường Sơn Kỳ",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "75",
+    "newWard": "Phường Tân Sơn Nhì",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Tân Sơn Nhì",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "75",
+    "newWard": "Phường Tân Sơn Nhì",
+    "status": "Một phần",
+    "oldWard": "Phường Sơn Kỳ",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "75",
+    "newWard": "Phường Tân Sơn Nhì",
+    "status": "Một phần",
+    "oldWard": "Phường Tân Quý",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "75",
+    "newWard": "Phường Tân Sơn Nhì",
+    "status": "Một phần",
+    "oldWard": "Phường Tân Thành",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "76",
+    "newWard": "Phường Phú Thọ Hòa",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Phú Thọ Hòa",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "76",
+    "newWard": "Phường Phú Thọ Hòa",
+    "status": "Một phần",
+    "oldWard": "Phường Tân Quý",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "76",
+    "newWard": "Phường Phú Thọ Hòa",
+    "status": "Một phần",
+    "oldWard": "Phường Tân Thành",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "77",
+    "newWard": "Phường Phú Thạnh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Phú Thạnh",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "77",
+    "newWard": "Phường Phú Thạnh",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Hiệp Tân",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "77",
+    "newWard": "Phường Phú Thạnh",
+    "status": "Một phần",
+    "oldWard": "Phường Tân Thới Hòa",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "78",
+    "newWard": "Phường Tân Phú",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Phú Trung",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "78",
+    "newWard": "Phường Tân Phú",
+    "status": "Toàn bộ",
+    "oldWard": "Phường Hòa Thạnh",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "78",
+    "newWard": "Phường Tân Phú",
+    "status": "Một phần",
+    "oldWard": "Phường Tân Thành",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "78",
+    "newWard": "Phường Tân Phú",
+    "status": "Một phần",
+    "oldWard": "Phường Tân Thới Hòa",
+    "oldDistrict": "Quận Tân Phú"
+  },
+  {
+    "stt": "79",
+    "newWard": "Xã Vĩnh Lộc",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Vĩnh Lộc A",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "79",
+    "newWard": "Xã Vĩnh Lộc",
+    "status": "Một phần",
+    "oldWard": "Xã Phạm Văn Hai",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "80",
+    "newWard": "Xã Tân Vĩnh Lộc",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Vĩnh Lộc B",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "80",
+    "newWard": "Xã Tân Vĩnh Lộc",
+    "status": "Một phần",
+    "oldWard": "Xã Phạm Văn Hai",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "80",
+    "newWard": "Xã Tân Vĩnh Lộc",
+    "status": "Một phần",
+    "oldWard": "Phường Tân Tạo",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "81",
+    "newWard": "Xã Bình Lợi",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Bình Lợi",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "81",
+    "newWard": "Xã Bình Lợi",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Lê Minh Xuân",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "82",
+    "newWard": "Xã Tân Nhựt",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Tân Nhựt",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "82",
+    "newWard": "Xã Tân Nhựt",
+    "status": "Toàn bộ",
+    "oldWard": "Thị trấn Tân Túc",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "82",
+    "newWard": "Xã Tân Nhựt",
+    "status": "Một phần",
+    "oldWard": "Xã Tân Kiên",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "82",
+    "newWard": "Xã Tân Nhựt",
+    "status": "Một phần",
+    "oldWard": "Phường Tân Tạo A",
+    "oldDistrict": "Quận Bình Tân"
+  },
+  {
+    "stt": "82",
+    "newWard": "Xã Tân Nhựt",
+    "status": "Một phần",
+    "oldWard": "Phường 16",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "83",
+    "newWard": "Xã Bình Chánh",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Bình Chánh",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "83",
+    "newWard": "Xã Bình Chánh",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Tân Quý Tây",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "83",
+    "newWard": "Xã Bình Chánh",
+    "status": "Một phần",
+    "oldWard": "Xã An Phú Tây",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "84",
+    "newWard": "Xã Hưng Long",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Hưng Long",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "84",
+    "newWard": "Xã Hưng Long",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Qui Đức",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "84",
+    "newWard": "Xã Hưng Long",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Đa Phước",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "85",
+    "newWard": "Xã Bình Hưng",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Bình Hưng",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "85",
+    "newWard": "Xã Bình Hưng",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Phong Phú",
+    "oldDistrict": "Huyện Bình Chánh"
+  },
+  {
+    "stt": "85",
+    "newWard": "Xã Bình Hưng",
+    "status": "Một phần",
+    "oldWard": "Phường 7",
+    "oldDistrict": "Quận 8"
+  },
+  {
+    "stt": "86",
+    "newWard": "Xã An Nhơn Tây",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Phú Mỹ Hưng",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "86",
+    "newWard": "Xã An Nhơn Tây",
+    "status": "Toàn bộ",
+    "oldWard": "Xã An Phú",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "86",
+    "newWard": "Xã An Nhơn Tây",
+    "status": "Toàn bộ",
+    "oldWard": "Xã An Nhơn Tây",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "87",
+    "newWard": "Xã Thái Mỹ",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Trung Lập Thượng",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "87",
+    "newWard": "Xã Thái Mỹ",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Thái Mỹ",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "87",
+    "newWard": "Xã Thái Mỹ",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Phước Thạnh",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "88",
+    "newWard": "Xã Nhuận Đức",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Nhuận Đức",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "88",
+    "newWard": "Xã Nhuận Đức",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Trung Lập Hạ",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "88",
+    "newWard": "Xã Nhuận Đức",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Phạm Văn Cội",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "89",
+    "newWard": "Xã Tân An Hội",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Phước Hiệp",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "89",
+    "newWard": "Xã Tân An Hội",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Tân An Hội",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "89",
+    "newWard": "Xã Tân An Hội",
+    "status": "Toàn bộ",
+    "oldWard": "Thị trấn Củ Chi",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "90",
+    "newWard": "Xã Củ Chi",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Tân Phú Trung",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "90",
+    "newWard": "Xã Củ Chi",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Tân Thông Hội",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "90",
+    "newWard": "Xã Củ Chi",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Phước Vĩnh An",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "91",
+    "newWard": "Xã Phú Hòa Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Tân Thạnh Tây",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "91",
+    "newWard": "Xã Phú Hòa Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Tân Thạnh Đông",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "91",
+    "newWard": "Xã Phú Hòa Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Phú Hòa Đông",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "92",
+    "newWard": "Xã Bình Mỹ",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Bình Mỹ",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "92",
+    "newWard": "Xã Bình Mỹ",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Trung An",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "92",
+    "newWard": "Xã Bình Mỹ",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Hòa Phú",
+    "oldDistrict": "Huyện Củ Chi"
+  },
+  {
+    "stt": "93",
+    "newWard": "Xã Bình Khánh",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Bình Khánh",
+    "oldDistrict": "Huyện Cần Giờ"
+  },
+  {
+    "stt": "93",
+    "newWard": "Xã Bình Khánh",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Tam Thôn Hiệp",
+    "oldDistrict": "Huyện Cần Giờ"
+  },
+  {
+    "stt": "93",
+    "newWard": "Xã Bình Khánh",
+    "status": "Một phần",
+    "oldWard": "Xã An Thới Đông",
+    "oldDistrict": "Huyện Cần Giờ"
+  },
+  {
+    "stt": "94",
+    "newWard": "Xã Cần Giờ",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Long Hòa",
+    "oldDistrict": "Huyện Cần Giờ"
+  },
+  {
+    "stt": "94",
+    "newWard": "Xã Cần Giờ",
+    "status": "Toàn bộ",
+    "oldWard": "Thị trấn Cần Thạnh",
+    "oldDistrict": "Huyện Cần Giờ"
+  },
+  {
+    "stt": "95",
+    "newWard": "Xã An Thới Đông",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Lý Nhơn",
+    "oldDistrict": "Huyện Cần Giờ"
+  },
+  {
+    "stt": "95",
+    "newWard": "Xã An Thới Đông",
+    "status": "Một phần",
+    "oldWard": "Xã An Thới Đông",
+    "oldDistrict": "Huyện Cần Giờ"
+  },
+  {
+    "stt": "96",
+    "newWard": "Xã Thạnh An",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Thạnh An",
+    "oldDistrict": "Huyện Cần Giờ"
+  },
+  {
+    "stt": "97",
+    "newWard": "Xã Hóc Môn",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Tân Xuân",
+    "oldDistrict": "Huyện Hóc Môn"
+  },
+  {
+    "stt": "97",
+    "newWard": "Xã Hóc Môn",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Tân Hiệp",
+    "oldDistrict": "Huyện Hóc Môn"
+  },
+  {
+    "stt": "97",
+    "newWard": "Xã Hóc Môn",
+    "status": "Toàn bộ",
+    "oldWard": "Thị trấn Hóc Môn",
+    "oldDistrict": "Huyện Hóc Môn"
+  },
+  {
+    "stt": "98",
+    "newWard": "Xã Bà Điểm",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Xuân Thới Thượng",
+    "oldDistrict": "Huyện Hóc Môn"
+  },
+  {
+    "stt": "98",
+    "newWard": "Xã Bà Điểm",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Bà Điểm",
+    "oldDistrict": "Huyện Hóc Môn"
+  },
+  {
+    "stt": "98",
+    "newWard": "Xã Bà Điểm",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Trung Chánh",
+    "oldDistrict": "Huyện Hóc Môn"
+  },
+  {
+    "stt": "99",
+    "newWard": "Xã Xuân Thới Sơn",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Xuân Thới Đông",
+    "oldDistrict": "Huyện Hóc Môn"
+  },
+  {
+    "stt": "99",
+    "newWard": "Xã Xuân Thới Sơn",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Xuân Thới Sơn",
+    "oldDistrict": "Huyện Hóc Môn"
+  },
+  {
+    "stt": "99",
+    "newWard": "Xã Xuân Thới Sơn",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Tân Thới Nhì",
+    "oldDistrict": "Huyện Hóc Môn"
+  },
+  {
+    "stt": "100",
+    "newWard": "Xã Đông Thạnh",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Đông Thạnh",
+    "oldDistrict": "Huyện Hóc Môn"
+  },
+  {
+    "stt": "100",
+    "newWard": "Xã Đông Thạnh",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Nhị Bình",
+    "oldDistrict": "Huyện Hóc Môn"
+  },
+  {
+    "stt": "100",
+    "newWard": "Xã Đông Thạnh",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Thới Tam Thôn",
+    "oldDistrict": "Huyện Hóc Môn"
+  },
+  {
+    "stt": "101",
+    "newWard": "Xã Nhà Bè",
+    "status": "Toàn bộ",
+    "oldWard": "Thị trấn Nhà Bè",
+    "oldDistrict": "Huyện Nhà Bè"
+  },
+  {
+    "stt": "101",
+    "newWard": "Xã Nhà Bè",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Phú Xuân",
+    "oldDistrict": "Huyện Nhà Bè"
+  },
+  {
+    "stt": "101",
+    "newWard": "Xã Nhà Bè",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Phước Kiển",
+    "oldDistrict": "Huyện Nhà Bè"
+  },
+  {
+    "stt": "101",
+    "newWard": "Xã Nhà Bè",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Phước Lộc",
+    "oldDistrict": "Huyện Nhà Bè"
+  },
+  {
+    "stt": "102",
+    "newWard": "Xã Hiệp Phước",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Nhơn Đức",
+    "oldDistrict": "Huyện Nhà Bè"
+  },
+  {
+    "stt": "102",
+    "newWard": "Xã Hiệp Phước",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Long Thới",
+    "oldDistrict": "Huyện Nhà Bè"
+  },
+  {
+    "stt": "102",
+    "newWard": "Xã Hiệp Phước",
+    "status": "Toàn bộ",
+    "oldWard": "Xã Hiệp Phước",
+    "oldDistrict": "Huyện Nhà Bè"
+  }
+];
+    /*__DATA_END__*/
+
+    let rawData = Array.isArray(EMBEDDED_DATA) ? [...EMBEDDED_DATA] : [];
+
+    const fileInput = document.getElementById("excelFile");
+    const fileStatus = document.getElementById("fileStatus");
+    const oldDistrictSelect = document.getElementById("oldDistrict");
+    const oldWardSelect = document.getElementById("oldWard");
+    const resultBox = document.getElementById("result");
+    const resultCount = document.getElementById("resultCount");
+
+    fileInput.addEventListener("change", handleFileUpload);
+    oldDistrictSelect.addEventListener("change", updateOldWardOptions);
+
+    document.getElementById("newWardKeyword").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        searchByNewWard();
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", function() {
+      initializeData();
+    });
+
+    function initializeData() {
+      populateDistricts();
+      updateStats();
+
+      if (rawData.length > 0) {
+        fileStatus.textContent = "Đang dùng dữ liệu nhúng trong file HTML: " + rawData.length + " dòng";
+        resultCount.textContent = "Dữ liệu đã sẵn sàng";
+      } else {
+        fileStatus.textContent = "Chưa có dữ liệu nhúng. Vui lòng import file Excel.";
+        resultCount.textContent = "Chưa có dữ liệu";
+      }
+    }
+
+    function normalizeText(value) {
+      return String(value || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+
+      if (!file) {
+        return;
+      }
+
+      if (typeof XLSX === "undefined") {
+        showEmpty("Không tải được thư viện đọc Excel. Vui lòng kiểm tra kết nối Internet rồi thử lại.");
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+
+          const rows = XLSX.utils.sheet_to_json(worksheet, {
+            header: 1,
+            defval: ""
+          });
+
+          const parsed = parseExcelRows(rows);
+
+          if (parsed.length === 0) {
+            fileStatus.textContent = "Không đọc được dữ liệu";
+            showEmpty("Không đọc được dữ liệu. Vui lòng kiểm tra file Excel có đúng 5 cột A:E hay không.");
+            return;
+          }
+
+          rawData = parsed;
+          populateDistricts();
+          updateStats();
+
+          fileStatus.textContent = "Đã import dữ liệu mới: " + rawData.length + " dòng";
+          resultCount.textContent = "Dữ liệu mới đã sẵn sàng";
+          resultBox.innerHTML = "";
+
+          alert("Đã cập nhật dữ liệu từ Excel. Nếu muốn lưu dữ liệu vào file HTML, hãy bấm nút: Tải HTML đã cập nhật dữ liệu.");
+        } catch (error) {
+          console.error(error);
+          showEmpty("Có lỗi khi đọc file Excel. Vui lòng kiểm tra lại định dạng file.");
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    function parseExcelRows(rows) {
+      if (!rows || rows.length < 2) return [];
+
+      const parsed = [];
+
+      for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+
+        const stt = row[0];
+        const newWard = row[1];
+        const status = row[2];
+        const oldWard = row[3];
+        const oldDistrict = row[4];
+
+        if (!newWard && !oldWard && !oldDistrict) continue;
+
+        parsed.push({
+          stt: String(stt || "").trim(),
+          newWard: String(newWard || "").trim(),
+          status: String(status || "").trim(),
+          oldWard: String(oldWard || "").trim(),
+          oldDistrict: String(oldDistrict || "").trim()
+        });
+      }
+
+      return parsed;
+    }
+
+    function populateDistricts() {
+      oldDistrictSelect.innerHTML = '<option value="">-- Chọn Quận/Huyện cũ --</option>';
+      oldWardSelect.innerHTML = '<option value="">-- Chọn Phường/Xã cũ --</option>';
+
+      const districts = [...new Set(rawData.map(item => item.oldDistrict).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "vi"));
+
+      districts.forEach(district => {
+        const option = document.createElement("option");
+        option.value = district;
+        option.textContent = district;
+        oldDistrictSelect.appendChild(option);
+      });
+    }
+
+    function updateOldWardOptions() {
+      const selectedDistrict = oldDistrictSelect.value;
+
+      oldWardSelect.innerHTML = '<option value="">-- Chọn Phường/Xã cũ --</option>';
+
+      if (!selectedDistrict) return;
+
+      const wards = rawData
+        .filter(item => item.oldDistrict === selectedDistrict)
+        .map(item => item.oldWard)
+        .filter(Boolean);
+
+      const uniqueWards = [...new Set(wards)].sort((a, b) => a.localeCompare(b, "vi"));
+
+      uniqueWards.forEach(ward => {
+        const option = document.createElement("option");
+        option.value = ward;
+        option.textContent = ward;
+        oldWardSelect.appendChild(option);
+      });
+    }
+
+    function searchByOldWard() {
+      if (!checkDataLoaded()) return;
+
+      const district = oldDistrictSelect.value;
+      const ward = oldWardSelect.value;
+
+      if (!district || !ward) {
+        showEmpty("Vui lòng chọn đầy đủ Quận/Huyện cũ và Phường/Xã cũ.");
+        return;
+      }
+
+      const results = rawData.filter(item =>
+        item.oldDistrict === district && item.oldWard === ward
+      );
+
+      renderResults(results);
+    }
+
+    function searchByNewWard() {
+      if (!checkDataLoaded()) return;
+
+      const keyword = normalizeText(document.getElementById("newWardKeyword").value);
+
+      if (!keyword) {
+        showEmpty("Vui lòng nhập tên Phường/Xã mới cần tra cứu.");
+        return;
+      }
+
+      const results = rawData.filter(item =>
+        normalizeText(item.newWard).includes(keyword)
+      );
+
+      renderResults(results);
+    }
+
+    function renderResults(rows) {
+      if (!rows || rows.length === 0) {
+        showEmpty("Không tìm thấy kết quả phù hợp.");
+        return;
+      }
+
+      resultCount.textContent = "Tìm thấy " + rows.length + " kết quả";
+
+      let html = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Phường/Xã mới</th>
+                <th>Một phần / Toàn bộ</th>
+                <th>Phường/Xã cũ</th>
+                <th>Quận/Huyện cũ</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      rows.forEach(row => {
+        const badgeClass = normalizeText(row.status).includes("toan bo")
+          ? "badge-full"
+          : "badge-part";
+
+        html += `
+          <tr>
+            <td>${escapeHtml(row.stt)}</td>
+            <td><strong>${escapeHtml(row.newWard)}</strong></td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(row.status)}</span></td>
+            <td>${escapeHtml(row.oldWard)}</td>
+            <td>${escapeHtml(row.oldDistrict)}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      resultBox.innerHTML = html;
+    }
+
+    function showEmpty(message) {
+      resultCount.textContent = "Không có kết quả";
+      resultBox.innerHTML = `<div class="empty">${escapeHtml(message)}</div>`;
+    }
+
+    function checkDataLoaded() {
+      if (!rawData || rawData.length === 0) {
+        showEmpty("Chưa có dữ liệu. Vui lòng import file Excel hoặc dùng file HTML đã nhúng dữ liệu.");
+        return false;
+      }
+      return true;
+    }
+
+    function clearOldSearch() {
+      oldDistrictSelect.value = "";
+      oldWardSelect.innerHTML = '<option value="">-- Chọn Phường/Xã cũ --</option>';
+      resultCount.textContent = "Chưa có kết quả";
+      resultBox.innerHTML = "";
+    }
+
+    function clearNewSearch() {
+      document.getElementById("newWardKeyword").value = "";
+      resultCount.textContent = "Chưa có kết quả";
+      resultBox.innerHTML = "";
+    }
+
+    function resetToEmbeddedData() {
+      rawData = Array.isArray(EMBEDDED_DATA) ? [...EMBEDDED_DATA] : [];
+      populateDistricts();
+      updateStats();
+      clearOldSearch();
+      clearNewSearch();
+
+      fileStatus.textContent = "Đã khôi phục dữ liệu nhúng trong file HTML: " + rawData.length + " dòng";
+      resultCount.textContent = "Dữ liệu nhúng đã sẵn sàng";
+    }
+
+    function updateStats() {
+      const totalRows = rawData.length;
+      const totalDistricts = new Set(rawData.map(x => x.oldDistrict).filter(Boolean)).size;
+      const totalNewWards = new Set(rawData.map(x => x.newWard).filter(Boolean)).size;
+
+      document.getElementById("statRows").textContent = totalRows + " dòng dữ liệu";
+      document.getElementById("statDistricts").textContent = totalDistricts + " quận/huyện cũ";
+      document.getElementById("statNewWards").textContent = totalNewWards + " phường/xã mới";
+    }
+
+    function downloadUpdatedHtml() {
+      if (!rawData || rawData.length === 0) {
+        alert("Chưa có dữ liệu để nhúng vào HTML.");
+        return;
+      }
+
+      let html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+      const dataBlock =
+        "/*__DATA_START__*/\n" +
+        "    const EMBEDDED_DATA = " +
+        JSON.stringify(rawData, null, 2) +
+        ";\n" +
+        "    /*__DATA_END__*/";
+
+      html = html.replace(
+        /\/\*__DATA_START__\*\/[\s\S]*?\/\*__DATA_END__\*\//,
+        dataBlock
+      );
+
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+
+      a.download = "tra-cuu-phuong-nhung-du-lieu-" + y + m + d + ".html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+  </script>
+
+</body></html>
